@@ -7,5 +7,7 @@
   "slash_art.shimotsuki.hyourin_requiem": "霜天万华",
   "slash_art.shimotsuki.hyourin_requiem.desc": "冰轮专属奥义：向前方扇形连射三道霜刃，随后回旋四连斩，最后以纵斩收招。",
   "slash_art.shimotsuki.shimotsuki_mai": "千本舞",
-  "slash_art.shimotsuki.shimotsuki_mai.desc": "朔风专属奥义：召来环绕自身的霜刃，齐射而出后以精准次元斩收尾；在恰当时机释放可强化为两轮剑雨。"
+  "slash_art.shimotsuki.shimotsuki_mai.desc": "朔风专属奥义：召来环绕自身的霜刃，齐射而出后以精准次元斩收尾；在恰当时机释放可强化为两轮剑雨。",
+  "se.shimotsuki.absolute_zero": "绝对零度",
+  "se.shimotsuki.absolute_zero.desc": "天霜专属：经验达到 30 级时，命中使目标缓慢、虚弱并冻结；斩击伤害提升并有机会暴击；持刀时获得抗性提升。"
 }

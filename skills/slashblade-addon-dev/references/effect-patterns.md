@@ -260,7 +260,7 @@ public static boolean isEffective(SpecialEffect se, int level)        // request
 
 其他 SE 细节：
 - `SE` 的数值建议收进 config（`DaemonBladeConfig.CONFIG.xxx.get()`），服主可调；
-- SE 文案：`slash_art.<ns>.<path>` 是 SA 名称；SE 的名称/描述键格式用 `special_effect.<ns>.<path>` 系列（与本体 `slashblade` 的 lang 对照）。
+- SE 文案：`slash_art.<ns>.<path>` 是 SA 名称；SE 的名称/描述键是 `se.<ns>.<path>` / `se.<ns>.<path>.desc`（与本体 `se.slashblade.wither_edge` 对照）。
 
 ---
 

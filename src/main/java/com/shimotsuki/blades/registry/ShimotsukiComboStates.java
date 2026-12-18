@@ -41,6 +41,7 @@ public final class ShimotsukiComboStates {
      *   <li>tick 8-11: four circle slashes around the user</li>
      *   <li>tick 14 : second windup slash arc</li>
      *   <li>tick 15 : vertical drive finisher</li>
+     *   <li>tick 16 : opens a {@link FrostDomain} (霜域) at the caster's position (80 ticks, radius 6)</li>
      *   <li>tick 30 : quick-sheath sound</li>
      * </ul>
      * Reuses the drive motion frames (1600-1659) from the base mod's {@code combostate/motion.vmd}.
@@ -143,6 +144,7 @@ public final class ShimotsukiComboStates {
                         .put(14, user -> AttackManager.doSlash(user, -80F, Vec3.ZERO, false, false, 0.21F))
                         .put(15, user -> Drive.doSlash(user, -90F, 0F, 10, bladeColor(user), Vec3.ZERO, false,
                                 1.5D, KnockBacks.cancel, 2.0F))
+                        .put(16, FrostDomain::open)
                         .put(30, AttackManager::playQuickSheathSoundAction)
                         .build())
                 .addHitEffect(StunManager::setStun)

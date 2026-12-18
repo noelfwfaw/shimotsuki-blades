@@ -167,6 +167,19 @@ else:
         for lang_name, table in (("zh_cn", zh), ("en_us", en)):
             if key not in table:
                 err(f"{fn}: missing {lang_name} translation '{key}'")
+        for se in props.get("special_effects", []):
+            if se.startswith(MODID + ":"):
+                sns, sp = se.split(":", 1)
+                skey = f"se.{sns}.{sp}"
+                for lang_name, table in (("zh_cn", zh), ("en_us", en)):
+                    if skey not in table:
+                        err(f"{fn}: missing {lang_name} translation '{skey}'")
+        if isinstance(props.get("slash_art"), str) and props["slash_art"].startswith(MODID + ":"):
+            ans, ap = props["slash_art"].split(":", 1)
+            akey = f"slash_art.{ans}.{ap}"
+            for lang_name, table in (("zh_cn", zh), ("en_us", en)):
+                if akey not in table:
+                    err(f"{fn}: missing {lang_name} translation '{akey}'")
 
 # ---------------------------------------------------------------- recipes
 recipes = {}

@@ -7,5 +7,7 @@
   "slash_art.shimotsuki.hyourin_requiem": "Frostsky Myriad",
   "slash_art.shimotsuki.hyourin_requiem.desc": "Hyourin's secret art: three frost waves in a fan, a four-hit spinning slash, then a vertical finisher.",
   "slash_art.shimotsuki.shimotsuki_mai": "Thousand Blades Dance",
-  "slash_art.shimotsuki.shimotsuki_mai.desc": "Sakufuu's secret art: orbiting frost blades fire outward in a volley, finished by a precise Judgement Cut. Releasing at the right moment upgrades it to a two-volley barrage."
+  "slash_art.shimotsuki.shimotsuki_mai.desc": "Sakufuu's secret art: orbiting frost blades fire outward in a volley, finished by a precise Judgement Cut. Releasing at the right moment upgrades it to a two-volley barrage.",
+  "se.shimotsuki.absolute_zero": "Absolute Zero",
+  "se.shimotsuki.absolute_zero.desc": "Tensou's exclusive effect: at level 30+, hits slow, weaken and freeze the target; slashes deal more damage with a chance to crit; grants resistance while held."
 }

@@ -43,7 +43,7 @@ agent_created: true
 ### 写一个 SE
 1. `class XxxSE extends SpecialEffect { public XxxSE() { super(requestLevel, isCopiable, isRemovable); } }` + `@EventBusSubscriber(modid = MODID)`，静态 `@SubscribeEvent` 方法里用 `event.getSlashBladeState().hasSpecialEffect(<holder>.getId())` 和 `SpecialEffect.isEffective(<holder>.get(), player.experienceLevel)` 门控。
 2. 按需选钩子：`HitEvent`（挂 debuff/概率范围伤害）、`DoSlashEvent`（改色/暴击/伤害）、`UpdateEvent`（持刀每 tick 增益）、`LivingHurtEvent`/`LivingDamageEvent.Pre`（加伤/归因）。
-3. 注册到 `SpecialEffect.REGISTRY_KEY`；刀 JSON `"special_effects": ["<modid>:<id>"]`；lang `special_effect.<modid>.<id>` / `.desc`。
+3. 注册到 `SpecialEffect.REGISTRY_KEY`；刀 JSON `"special_effects": ["<modid>:<id>"]`；lang `se.<modid>.<id>` / `.desc`。
 
 ### 需要自定义实体 / 粒子 / 屏幕反馈
 - 按 `effect-patterns.md` §6（实体：继承 `EntityAbstractSummonedSword` / `Projectile` / `Entity`）、§7（粒子：`ParticleOptions` + `ParticleType` + 客户端 `TextureSheetParticle` + `RegisterParticleProvidersEvent`）、§8（payload + `ViewportEvent.ComputeCameraAngles` / `RenderGuiEvent`）选骨架。

@@ -5,7 +5,8 @@
     "max_damage": 80,
     "slash_art": "slashblade:void_slash",
     "special_effects": [
-      "slashblade:wither_edge"
+      "slashblade:wither_edge",
+      "shimotsuki:absolute_zero"
     ]
   },
   "render": {

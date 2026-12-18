@@ -73,7 +73,7 @@ public static boolean isEffective(SpecialEffect se, int level)
 public static boolean isEffective(ResourceLocation id, int level)
 ```
 - 判刀是否带 SE：`state.hasSpecialEffect(seId)`（`ISlashBladeState`），或自己封装 `hasSpecialEffect(stack, id)`（`BladeStateAccess.of(stack)`）。
-- 名称/描述键：`special_effect.<ns>.<path>` 与 `special_effect.<ns>.<path>.desc`（以本体 `assets/slashblade/lang/zh_cn.json` 为准）。
+- 名称/描述键：`se.<ns>.<path>` 与 `se.<ns>.<path>.desc`（以本体 `assets/slashblade/lang/zh_cn.json` 为准）。
 
 ### 2.4 事件（`mods.flammpfeil.slashblade.event.SlashBladeEvent` 内部类）
 
@@ -152,7 +152,7 @@ public static boolean isEffective(ResourceLocation id, int level)
 
 - 刀名：`item.<ns>.<id>`（`Util.makeDescriptionId("item", rl)` = `item.<ns>.<path>`）
 - SA 名：`slash_art.<ns>.<id>`；SA 描述：`slash_art.<ns>.<id>.desc`
-- SE 名/描述：`special_effect.<ns>.<id>` / `.desc`
+- SE 名/描述：`se.<ns>.<id>` / `.desc`
 - 模组名/依赖：`META-INF/neoforge.mods.toml`（`modLoader="javafml"`、`loaderVersion="[1,)"`、`[[dependencies.<modid>]]` 至少 `neoforge`、`minecraft`、`slashblade` 三项 required，`ordering="AFTER"` 对 slashblade 更稳妥）
 
 ---

@@ -16,7 +16,7 @@
 | 霜月「寒椿」 | `shimotsuki:sazanka` | 6.5 | 65 | 円斩 `circle_slash` | — | 耀魂锭 ×4 | 初霜，击杀 ≥ 50 |
 | 霜月「冰轮」 | `shimotsuki:hyourin` | 8.5 | 70 | **霜天万华** `shimotsuki:hyourin_requiem`（自创，消耗 200 耀魂） | — | 耀魂结晶 ×4 | 寒椿，击杀 ≥ 100 |
 | 霜月「朔风」 | `shimotsuki:sakufuu` | 10.0 | 75 | **千本舞** `shimotsuki:shimotsuki_mai`（自创，消耗 180 耀魂，含 Just 强化） | 妖 (bewitched) | 耀魂宝珠 ×4 | 冰轮，击杀 ≥ 150 |
-| 霜月「天霜」 | `shimotsuki:tensou` | 12.5 | 80 | 虚空斩 `void_slash` | 特殊效果 `wither_edge`、锋利 III | 下界合金锭 ×4 + 耀魂八面体 ×4 | 朔风，击杀 ≥ 200 |
+| 霜月「天霜」 | `shimotsuki:tensou` | 12.5 | 80 | 虚空斩 `void_slash` | 特殊效果 `wither_edge`、**自创 SE 绝对零度** `shimotsuki:absolute_zero`、锋利 III | 下界合金锭 ×4 + 耀魂八面体 ×4 | 朔风，击杀 ≥ 200 |
 
 - 「初霜」～「朔风」使用 `katana.obj`，「天霜」使用更长更宽的 `tachi.obj`。
 - 刀名翻译键为 `item.shimotsuki.<id>`（`assets/shimotsuki/lang/zh_cn.json`、`en_us.json`）。
@@ -34,7 +34,10 @@ shimotsuki-blades/
    │  ├─ ShimotsukiBlades.java                         @Mod 入口，注册两个 DeferredRegister
    │  └─ registry/
    │     ├─ ShimotsukiSlashArts.java                   自创 SA 注册（hyourin_requiem 200 / shimotsuki_mai 180+Just）
-   │     └─ ShimotsukiComboStates.java                 招式连招状态与时间线（3 个状态：hyourin_requiem / shimotsuki_mai / shimotsuki_mai_just）
+   │     ├─ ShimotsukiSpecialEffects.java              自创 SE 注册（absolute_zero）
+   │     ├─ ShimotsukiComboStates.java                 招式连招状态与时间线（3 个状态：hyourin_requiem / shimotsuki_mai / shimotsuki_mai_just）
+   │     ├─ FrostDomain.java                           冰轮·霜域：ServerTickEvent 驱动的持续领域（80 tick，半径 6 格）
+   │     └─ ../specialeffects/AbsoluteZero.java        天霜 SE「绝对零度」事件逻辑
    └─ resources/
       ├─ META-INF/neoforge.mods.toml                   模组声明，依赖 neoforge / minecraft / slashblade
       ├─ pack.mcmeta
@@ -65,6 +68,7 @@ shimotsuki-blades/
    | 8–11 | 回旋四连斩 | `CircleSlash.doCircleSlashAttack(user, 180/90/0/-90)` |
    | 14 | 收招弧光 | `AttackManager.doSlash(...)` |
    | 15 | 纵斩终结 | `Drive.doSlash(user, -90F, 0F, 10, color, ZERO, false, 1.5, KnockBacks.cancel, 2.0F)` |
+   | 16 | 原地开启**霜域** | `FrostDomain.open(user)`（见下方「霜域」） |
    | 30 | 收刀音效 | `AttackManager.playQuickSheathSoundAction` |
 
    - tick 8–13 带 `rotationKeyframe`（72°→360°→0°）做回旋的模型转身；命中附带 `StunManager::setStun` 硬直。
@@ -104,6 +108,37 @@ shimotsuki-blades/
 - 语言键：`slash_art.shimotsuki.shimotsuki_mai`、`slash_art.shimotsuki.shimotsuki_mai.desc`；「朔风」刀定义 `slash_art` 已指向它。
 - 调参入口：`ShimotsukiComboStates#buildShimotsukiMai(boolean just)`——剑数、伤害（`summonSpiralSwords` 第三参，实际伤害 =
   `ceil(damage)` × 刀伤害缩放）、齐射/次元斩的 tick、`setProudSoulCost(180)`。
+
+### 霜域（`FrostDomain`，霜天万华的收招余韵）
+
+霜天万华在 tick 16 调用 `FrostDomain.open(user)`，在施术者原地留下一个 80 tick、半径 6 格的冰霜领域；
+状态全部放在静态列表里，由 `ServerTickEvent.Post` 驱动（不新建实体）：
+
+| 周期 | 效果 |
+|---|---|
+| 每 4 tick | 把领域内敌对生物往中心拉（距离 < 0.6 格不拉，`setDeltaMovement` 加 0.06 向心 + 0.02 上抬，`hurtMarked = true`） |
+| 每 20 tick | 刷新缓慢 II（45 tick） |
+| 每 20 tick（20/40/60） | 伤害一次：`1 + 刀基础攻击 × 0.35`（冰轮 ≈ 3.98），先把 `invulnerableTime` 清零再 `hurt` |
+| 每 2 tick / 10 tick | 领域边缘一圈雪片 / 中心一团雪雾（`ParticleTypes.SNOWFLAKE`） |
+| tick 80 | 终爆：1.5 倍伤害 + 80 颗雪片 + `GLASS_BREAK` 音效，随后移除 |
+
+- 同一施术者同时只保留一个霜域（再次施放替换旧的）；`ServerStoppingEvent` 清空；伤害源优先用 `playerAttack(施术者)`，否则 `magic()`。
+- 调参入口都在 `FrostDomain` 顶部常量：`DURATION_TICKS`、`RADIUS`、`PULL_STRENGTH`、`SLOW_AMPLIFIER`、`DAMAGE_PER_ATTACK`、`BURST_MULTIPLIER`。
+
+## 自创 SE：绝对零度 (`shimotsuki:absolute_zero`)
+
+挂在「天霜」上的 SE（`SpecialEffect(30, false, true)`：需求 30 级、不可复制、可移除），实现在 `specialeffects/AbsoluteZero.java`：
+
+| 钩子 | 效果（经验 ≥ 30 时生效） |
+|---|---|
+| `SlashBladeEvent.HitEvent` | 目标获得缓慢 II（80 tick）+ 虚弱 I（60 tick），`ticksFrozen += 100`（上限 300），目标处 12 颗雪片粒子 |
+| `SlashBladeEvent.DoSlashEvent` | 斩击伤害 ×1.15，25% 概率 `setCritical(true)` |
+| `SlashBladeEvent.UpdateEvent` | 主手选中时维持抗性提升 I（60 tick 刷新，不显示图标） |
+
+- 语言键：`se.shimotsuki.absolute_zero`、`se.shimotsuki.absolute_zero.desc`；刀 JSON 的 `"special_effects": ["slashblade:wither_edge", "shimotsuki:absolute_zero"]`。
+- 非玩家实体（生物/服务端模拟）视为满级，方便在僵尸身上跑通逻辑；玩家按 `player.experienceLevel` 判定。
+- 调参入口：`AbsoluteZero` 顶部常量（`REQUIRED_LEVEL`、`CRIT_CHANCE`、`SLASH_DAMAGE_MULTIPLIER`）与各事件里的时长/等级。
+
 
 ## 安装
 
@@ -210,6 +245,12 @@ python tools/validate.py         # 校验：JSON 字段、枚举值、资源引�
   - 千本舞时间线模拟（持「朔风」的僵尸，1→36 tick）：普通版生成 6 把 `EntitySpiralSwords`（间隔 0/60/120/180/240/300，全部已触发齐射）、
     1 个 `EntityJudgementCut`、1 个 `EntitySlashEffect`；Just 版生成 14 把（8 把间隔 45° + 6 把间隔 60°，全部已触发齐射）、
     1 个 `EntityJudgementCut`、1 个 `EntitySlashEffect`，与设计一致。
-- 静态校验：`tools/validate.py` 通过（JSON 字段与 Codec 对照、枚举值、引用完整性、语言键、OBJ 索引/UV、PNG、jar 内容）。
+- 绝对零度 SE + 霜域实测（同一专用服务端，临时探针已移除）：
+  - `slashblade:special_effect` 共 2 条（本体 `wither_edge` + `shimotsuki:absolute_zero`），`level=30 / copiable=false / removable=true`；
+  - 天霜刀定义同时带 `slashblade:wither_edge` 与 `shimotsuki:absolute_zero`；
+  - 僵尸模拟 `HitEvent`：目标获得缓慢 + 虚弱 + `ticksFrozen=100`；`DoSlashEvent`：伤害 1.0 → 1.15；
+  - 霜天万华时间线回归：仍生成 4 个 `EntityDrive` + 6 个 `EntitySlashEffect`，且 tick 16 后 `FrostDomain.activeCount()==1`；
+  - 直接驱动霜域 80 tick：领域到期自动移除（count 0）；中心 3 格处僵尸 20.0 → 2.11 HP、带缓慢、`deltaMovement.x = -1.2`（被向中心拉）、`hurtMarked=true`；10 格外僵尸 20.0 → 20.0 且无缓慢（半径外不受影响）。
+- 静态校验：`tools/validate.py` 通过（JSON 字段与 Codec 对照、枚举值、引用完整性、语言键（含自创 SE / SA 的 `se.*` / `slash_art.*` 键）、OBJ 索引/UV、PNG、jar 内容）。
 - 未验证：**客户端渲染与操作手感未在游戏内目视确认**（模型朝向、贴图 UV 方向、SA 动作姿态/剑光颜色/打击感）。
   服务端不加载客户端模型与动作；建议在有图形环境时 `gradle runClient` 进游戏实测一次。
