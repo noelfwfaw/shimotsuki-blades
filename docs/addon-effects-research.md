@@ -229,7 +229,7 @@ public static boolean isEffective(SpecialEffect se, int level) // requestLevel <
 页面「依赖拔刀剑：重锋的 Mod」实际列出 **105 个附属**，另有「联动的 Mod」7 个，共 112 条 class 链接。逐个抓取 105 个附属页面后的统计：
 
 - 标记「开源」：**69** 个；有 GitHub 仓库：56 个（去重后 59 个仓库）；仅 Gitee 等其它仓库：24 个；没有任何仓库链接：25 个。
-- 第一轮（GitHub 搜索驱动）真正**精读过源码**的列表内附属只有 5 个：SlashExpansion、雫拔刀剑（Shizuku-Blade）、丛雨丸（含 1.21.1 移植版）、墨染琴弦的拔刀剑核心、终焉藏剑阁（Finale Blade Sanctum）；另有 1 个不在列表内的开发模板 BladeDevTemplate。其余约 15 个只拉过文件树/元数据（表中「看过结构」）。
+- 第一轮（GitHub 搜索驱动）真正**精读过源码**的列表内附属只有 5 个：SlashExpansion、雫拔刀剑（Shizuku-Blade）、丛雨丸（含 1.21.1 移植版）、墨染琴弦的拔刀剑核心、终焉藏剑阁（Finale Blade Sanctum）；另有 1 个不在列表内的开发模板 BladeDevTemplate；另外约 10 个只拉过文件树/元数据（表中「看过结构」）。
 - 也就是说：69 个开源附属里还有约 64 个没精读，其中 24 个是 Gitee 仓库（以 dinzeer 的为主），第一轮完全没覆盖。
 
 | # | 附属 | 开源 | 仓库 | 许可证 | 已读 |
@@ -248,43 +248,43 @@ public static boolean isEffective(SpecialEffect se, int level) // requestLevel <
 | 12 | [HBU] 心之所向非官方版 (HeartBladeUnOffical) | 是 | gitee:dinzeer/HeartBladeUnoffical | - | 看过结构 |
 | 13 | [LSP] 致命拔刀计划 (Lethal Steel Project) | 是 | roylinglrl/LethalSteelProject | NOASSERTION |  |
 | 14 | [MSB] 拔刀剑：丛雨丸 (Slashblade Murasame) | 是 | seliaYYDS/Slashblade-Murasame | MIT | 精读 |
-| 15 | [MSBEEE] 超多附魔增效 (More SlashBlade Ex Enchantment Effects) | 是 | mrqx0195/MoreSlashBladeEnchantmentEffect | MIT | 看过结构 |
+| 15 | [MSBEEE] 超多附魔增效 (More SlashBlade Ex Enchantment Effects) | 是 | mrqx0195/MoreSlashBladeEnchantmentEffect | MIT |  |
 | 16 | [PE] 伪格雷普终境之刃·终境破晓 (Pseudo-Edge: Dawnbreaker) | 是 | gitee:dinzeer/pseudoedge_break_dawn | - |  |
 | 17 | [PL] 原初 (Primeval) | 是 | tianyi1234567/primeval | NOASSERTION |  |
 | 18 | [PN] 尼格洛兹·旧日重铸/尼格洛兹·万神重归 (Prinegorerouse) | 是 | xianyuwee/NegoreRouse-1.20.1 | NOASSERTION |  |
 | 19 | [PRS] 炼金重铸计划·七罪新约 (Project Saligia Reborn) | 是 | gitee:dinzeer/project-saligia-reborn | - |  |
 | 20 | [RB] 无锋道 (Rough Blade) | 是 | catmoon233/RoughBlade | - |  |
-| 21 | [SBI] 拔刀剑：视检 (SlashBlade Inspect) | 是 | Moflop/SlashBladeInspect | MIT | 看过结构 |
-| 22 | [SBJS] 拔刀剑 JS (SlashBlade JS) | 是 | mrqx0195/slashblade-js | MIT | 看过结构 |
+| 21 | [SBI] 拔刀剑：视检 (SlashBlade Inspect) | 是 | Moflop/SlashBladeInspect | MIT |  |
+| 22 | [SBJS] 拔刀剑 JS (SlashBlade JS) | 是 | mrqx0195/slashblade-js | MIT |  |
 | 23 | [SBLC] SEAC拔刀剑附属 旧梦重铸 (Slashblade Legacy Compat / SlashBlade Reborn) | 是 | rianfalltwilight-lab/seac-slashblade-old-dream-reforged | NOASSERTION | 看过结构 |
-| 24 | [SBS] 拔刀皮肤 (SlashBlade Skin) | 是 | mrqx0195/slashblade-skin | MIT | 看过结构 |
+| 24 | [SBS] 拔刀皮肤 (SlashBlade Skin) | 是 | mrqx0195/slashblade-skin | MIT |  |
 | 25 | [SBT] SlashBladeTetra | 是 | yiran1457/SlashBladeTetra | NOASSERTION |  |
 | 26 | [SBUUE] 拔刀剑重锋—一点也不极端的拓展 (SlashBladeUnUnExtremeAddon) | 是 | gitee:dinzeer/slash-blade-un-un-extreme-addon | - |  |
 | 27 | [SD] 繁星枯朽 (Stellar Decay) | 是 | gitee:dinzeer/StellerDancy | - |  |
 | 28 | [SDER] 拔刀剑：双刃重铸 (SlashBlade: Double Edged Reforged) | 是 | gitee:cloudyplayer/DoubleEdgedReforged | - |  |
 | 29 | [SJAP] 拔刀剑日系附属包 (SlashBlade Japanese Addon Pack) | 是 | 0999312/SlashBlade-Japanese-Addon-Pack-Reshaped | MIT | 看过结构 |
 | 30 | [SJAPA] 拔刀剑·日系附属·扩展包 (SJAPA·The SlashBlade EXtra) | 是 | gitee:dinzeer/sjap-adder | - | 看过结构 |
-| 31 | [SM] 拔刀生物 (SlashBlade Mobs) | 是 | mrqx0195/SlashBlade-Mobs | MIT | 看过结构 |
+| 31 | [SM] 拔刀生物 (SlashBlade Mobs) | 是 | mrqx0195/SlashBlade-Mobs | MIT |  |
 | 32 | [SR] 游戏扩增·异界之刃 (SlashBladeGameRelic) | 是 | gitee:dinzeer/Srelic | - |  |
 | 33 | [SREF] 拔刀剑：合成表错乱修复补丁 (SlashBlade Resharped Recipe Fix) | 是 | RLlufee/slashblade_resharped_Recipe_fix | MIT |  |
 | 34 | [SRRP] 拔刀剑：重锋 渲染修复补丁 (SlashBlade Resharped RenderFix Patch) | 是 | HappyRespawnanchor/Resharped-RenderFix-Patch | MIT-0 |  |
 | 35 | [SS] 拔刀剑：布景之杖 (Slashblade: Scenery Staff) | 是 | congyumeow/scenery-blade | MIT |  |
-| 36 | [STA] 拔刀剑：连携攻击 (SlashBlade Twin Attack) | 是 | Tonywww2/SlashBlade-TwinAttack | NOASSERTION | 看过结构 |
+| 36 | [STA] 拔刀剑：连携攻击 (SlashBlade Twin Attack) | 是 | Tonywww2/SlashBlade-TwinAttack | NOASSERTION |  |
 | 37 | [SUA] 拔刀剑实用扩展 (Slashbalde Useful Addon) | 是 | gitee:dinzeer/slashbalde_useful_addon | - | 看过结构 |
 | 38 | [TCPL] 拔刀剑：最后战线附属包 (SlashBlade: The End Battle Line Addon) | 是 | EverlaPrismerAya/TEBLSlashBlades | MIT |  |
 | 39 | [TLS] 最后的太刀匠人 (The Last Smith) | 是 | 0999312/The-Last-Smith | MIT | 看过结构 |
-| 40 | [TTEB] The 28th Blade | 是 | mrqx0195/The-28th-blade | MIT | 看过结构 |
-| 41 | [UBD] 骐骥刀剑风云 (Blades Derby) | 是 | 0999312/Blades-Derby | MIT | 看过结构 |
+| 40 | [TTEB] The 28th Blade | 是 | mrqx0195/The-28th-blade | MIT |  |
+| 41 | [UBD] 骐骥刀剑风云 (Blades Derby) | 是 | 0999312/Blades-Derby | MIT |  |
 | 42 | [YA] 幻想之刃 (yakumoblade) | 是 | gitee:yakumov/slashblade-yakumoblade | - |  |
 | 43 | Slash Illager | 是 | baguchan/SlashIllager | MIT |  |
-| 44 | SlashBlade Patchouli | 是 | mrqx0195/Slashblade-Patchouli | MIT | 看过结构 |
+| 44 | SlashBlade Patchouli | 是 | mrqx0195/Slashblade-Patchouli | MIT |  |
 | 45 | SlashBladeAPI | 是 | WoZhiZhan/SlashBladeAPI | Apache-2.0 |  |
 | 46 | SlashExpansion | 是 | lisheng233/SlashExpansion | GPL-3.0 | 精读 |
-| 47 | True POWER: Optimization | 是 | mrqx0195/true_power_optimization | MIT | 看过结构 |
+| 47 | True POWER: Optimization | 是 | mrqx0195/true_power_optimization | MIT |  |
 | 48 | 刀绘卷 (SlashBlade: Egotachi) | 是 | gitee:dinzeer/slash-blade-egotachi | - |  |
 | 49 | 墨染琴弦的拔刀剑核心 (mrqx's Slashblade Core) | 是 | mrqx0195/mrqx-s-Slashblade-Core | MIT | 精读 |
 | 50 | 巴鲁蒙格重生 (BalmungReborn) | 是 | gitee:dinzeer/balmung | - |  |
-| 51 | 御神狐之刃 (The God Fox Reborn) | 是 | gitee:dinzeer/godfox | - | 看过结构 |
+| 51 | 御神狐之刃 (The God Fox Reborn) | 是 | gitee:dinzeer/godfox | - |  |
 | 52 | 拔刀剑重锋 · 山樱之刃 (SlashBlade Resharped: Yamazakura) | 是 | gitee:dinzeer/slash-blade-resharped-yamazakura | - |  |
 | 53 | 拔刀剑：加速渲染兼容 (SlashBlade: AcceleratedRendering) | 是 | Arcomit/AcceleratedBlade | LGPL-2.1 |  |
 | 54 | 斩无不断2 (Ka Blades 2) | 是 | WJXhhh/KaBlade | MPL-2.0 | 看过结构 |
@@ -292,13 +292,13 @@ public static boolean isEffective(SpecialEffect se, int level) // requestLevel <
 | 56 | 更容易的耀魂碎片获取 (easier proud soul acquisition) | 是 | Arcsea/Easier-Proud-Soul-acquisition | NOASSERTION |  |
 | 57 | 湮灭之刃 (AnnihilationBlade) | 是 | Arcsea/AnnihilationBlade | NOASSERTION |  |
 | 58 | 炼狱真红之刃 (SlashBlade: Shinku And Blood Katana) | 是 | gitee:dinzeer/shinku-and-blood-katana | - |  |
-| 59 | 真正的力量 (True POWER) | 是 | mrqx0195/true-power | MIT | 看过结构 |
+| 59 | 真正的力量 (True POWER) | 是 | mrqx0195/true-power | MIT |  |
 | 60 | 红樱 (redtassel) | 是 | ultraALPHAultra/ALPHA | GPL-3.0 |  |
 | 61 | 纯银星 (SilverStar) | 是 | YzchNothing/silverstar | NOASSERTION |  |
 | 62 | 荧光惊异 (SlashBlade:AmazingShining) | 是 | gitee:dinzeer/SlashBladeAmazingShine | - |  |
 | 63 | 超限 (Surpass) | 是 | Arcomit/surpass | GPL-3.0 |  |
 | 64 | 车万女仆：原生的力量 (TLM: Native POWER) | 是 | astro-jingtao/native-power-of-maid | GPL-3.0 |  |
-| 65 | 车万女仆：真正的力量 (TLM: True POWER) | 是 | mrqx0195/true-power-of-maid | MIT | 看过结构 |
+| 65 | 车万女仆：真正的力量 (TLM: True POWER) | 是 | mrqx0195/true-power-of-maid | MIT |  |
 | 66 | 近距长兵·重解 (SlashBlade: ColseWeaponInSystem) | 是 | gitee:dinzeer/slash-blade-colse-weapon-in-system | - |  |
 | 67 | 重铸2 (Recasting 2) | 是 | this-til/recasting2 | NOASSERTION |  |
 | 68 | 重锋：施魔更哥 (SlashBlade Resharped: I need more Enchantment!!!) | 是 | mrqx0195/SlashBlade-Resharped-I-need-more-enchantment | GPL-3.0 | 看过结构 |
