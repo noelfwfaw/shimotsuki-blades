@@ -1,0 +1,14 @@
+{
+  "name": "shimotsuki:hatsushimo",
+  "properties": {
+    "attack_base": 4.0,
+    "max_damage": 60,
+    "slash_art": "slashblade:sakura_end"
+  },
+  "render": {
+    "model": "shimotsuki:model/named/shimotsuki/katana.obj",
+    "texture": "shimotsuki:model/named/shimotsuki/hatsushimo.png",
+    "summon_sword_color": 12575743,
+    "carry_type": "pso2"
+  }
+}

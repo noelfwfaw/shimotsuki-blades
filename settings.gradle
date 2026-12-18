@@ -1,0 +1,13 @@
+pluginManagement {
+    repositories {
+        // NeoForge / ModDevGradle artifacts
+        maven {
+            name = 'NeoForged'
+            url = 'https://maven.neoforged.net/releases'
+        }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'shimotsuki-blades'

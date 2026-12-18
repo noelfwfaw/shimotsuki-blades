@@ -1,0 +1,29 @@
+{
+  "type": "slashblade:shaped_blade",
+  "blade": "shimotsuki:hyourin",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "slashblade:proudsoul_crystal"
+    },
+    "B": {
+      "type": "slashblade:blade",
+      "items": [
+        "slashblade:slashblade"
+      ],
+      "request": {
+        "name": "shimotsuki:sazanka",
+        "kill": 100
+      }
+    }
+  },
+  "pattern": [
+    " C ",
+    "CBC",
+    " C "
+  ],
+  "result": {
+    "id": "slashblade:slashblade",
+    "count": 1
+  }
+}

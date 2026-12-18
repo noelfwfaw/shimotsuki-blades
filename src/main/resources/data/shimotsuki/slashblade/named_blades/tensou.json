@@ -1,0 +1,23 @@
+{
+  "name": "shimotsuki:tensou",
+  "properties": {
+    "attack_base": 12.5,
+    "max_damage": 80,
+    "slash_art": "slashblade:void_slash",
+    "special_effects": [
+      "slashblade:wither_edge"
+    ]
+  },
+  "render": {
+    "model": "shimotsuki:model/named/shimotsuki/tachi.obj",
+    "texture": "shimotsuki:model/named/shimotsuki/tensou.png",
+    "summon_sword_color": 16767354,
+    "carry_type": "katana"
+  },
+  "enchantments": [
+    {
+      "id": "minecraft:sharpness",
+      "lvl": 3
+    }
+  ]
+}

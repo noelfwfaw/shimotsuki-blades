@@ -1,0 +1,14 @@
+{
+  "name": "shimotsuki:hyourin",
+  "properties": {
+    "attack_base": 8.5,
+    "max_damage": 70,
+    "slash_art": "shimotsuki:hyourin_requiem"
+  },
+  "render": {
+    "model": "shimotsuki:model/named/shimotsuki/katana.obj",
+    "texture": "shimotsuki:model/named/shimotsuki/hyourin.png",
+    "summon_sword_color": 7330303,
+    "carry_type": "katana"
+  }
+}

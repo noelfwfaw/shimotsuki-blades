@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "MIT"
+
+[[mods]]
+modId = "shimotsuki"
+version = "1.0.0"
+displayName = "霜月拔刀剑 (Shimotsuki Blades)"
+authors = "Shimotsuki"
+description = '''为《拔刀剑：重锋》(SlashBlade: Resharped) 添加「霜月」系列五把刀的附属模组。
+全部刀具均为数据驱动，可在 JEI 中查看合成表。'''
+
+[[dependencies.shimotsuki]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.0,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.shimotsuki]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.shimotsuki]]
+modId = "slashblade"
+type = "required"
+versionRange = "[2.0.0,)"
+ordering = "AFTER"
+side = "BOTH"

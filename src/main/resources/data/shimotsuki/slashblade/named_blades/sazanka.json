@@ -1,0 +1,14 @@
+{
+  "name": "shimotsuki:sazanka",
+  "properties": {
+    "attack_base": 6.5,
+    "max_damage": 65,
+    "slash_art": "slashblade:circle_slash"
+  },
+  "render": {
+    "model": "shimotsuki:model/named/shimotsuki/katana.obj",
+    "texture": "shimotsuki:model/named/shimotsuki/sazanka.png",
+    "summon_sword_color": 16739194,
+    "carry_type": "pso2"
+  }
+}

@@ -1,0 +1,60 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '1.0.17'
+}
+
+version = project.mod_version
+group = project.mod_group_id
+
+base {
+    archivesName = 'shimotsuki-blades'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+        }
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${project.mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+repositories {
+    // SlashBlade: Resharped published artifacts (only needed when you write Java code against its API)
+    maven {
+        name = 'MMMaven'
+        url = 'https://raw.github.com/0999312/MMMaven/main/repository'
+    }
+}
+
+dependencies {
+    // SlashBlade: Resharped API — needed by the custom SlashArts / combo states (registry package).
+    compileOnly "mods.flammpfeil.slashblade:SlashBlade_Resharped:2.0.5-1.21.1"
+    // For runClient/runServer put SlashBlade_Resharped-2.0.5-1.21.1.jar into run/mods/ (or switch this to localRuntime).
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

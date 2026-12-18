@@ -1,0 +1,17 @@
+{
+  "name": "shimotsuki:sakufuu",
+  "properties": {
+    "attack_base": 10.0,
+    "max_damage": 75,
+    "slash_art": "shimotsuki:shimotsuki_mai",
+    "sword_type": [
+      "bewitched"
+    ]
+  },
+  "render": {
+    "model": "shimotsuki:model/named/shimotsuki/katana.obj",
+    "texture": "shimotsuki:model/named/shimotsuki/sakufuu.png",
+    "summon_sword_color": 10194175,
+    "carry_type": "katana"
+  }
+}
