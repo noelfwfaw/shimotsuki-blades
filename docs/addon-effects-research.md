@@ -224,6 +224,76 @@ public static boolean isEffective(SpecialEffect se, int level) // requestLevel <
 
 ---
 
+## 9. 第二轮：其余开源附属速读（2026-12-18）
+
+第二轮覆盖了第一轮没碰的开源附属：**19 个 Gitee 仓库**（dinzeer 的 17 个 + yakumov、cloudyplayer）全部拉了文件树并挑读源码；**19 个 GitHub 仓库**拉了文件树（1 个 NegoreRouse 拉取失败），其中 10 个挑读了源码。仍属"工具/兼容/数据"性质、只记结论没读代码的有：拔刀剑 JS、超多附魔增效、拔刀皮肤、Patchouli、True POWER: Optimization、视检、骐骥刀剑风云、合成表修复、渲染修复补丁、更容易的耀魂碎片、SlashBladeAPI、加速渲染兼容、重铸2、炼金王国、尼格洛兹、最后战线附属包、红樱（仓库几乎为空）、繁星枯朽之外的小仓库等。
+
+### 9.1 Gitee 上的开源附属（dinzeer 系为主）
+
+| 附属 | 仓库 | 规模（Java） | 特色写法 |
+|---|---|---|---|
+| [SR] 异界之刃 Srelic | dinzeer/Srelic | 220（26 SA、89 SE、21 实体） | 自写 `SeEX` SE 基类；`BlackHolePro` 自带多部件实体支持的射线检测；Mixin `SummonedSwordArts.onInputChange` 改写召唤剑输入 |
+| [YA] 幻想之刃 yakumoblade | yakumov/slashblade-yakumoblade | 195（40 SA、41 SE、49 实体） | `MagicCircleEntity` 抽象法阵实体；Mixin `SlashEffectRenderer.render` 按 SE 替换斩击渲染；自定义 `FeverJudgementCutEntity` |
+| [BC] 混乱处刑 | dinzeer/the-blade-of-chaos49 | 130（6 SA、18 SE、3 实体） | `AuraRingEntity` 扩散环 AoE；`BladeFlashEntity`；`SyncEntityStatusPacket` 实体状态同步 |
+| [SD] 繁星枯朽 | dinzeer/StellerDancy | 71（4 SA、17 SE、8 实体） | `TrackingShardBlade` 追踪碎片（`TrailedProjectile` 拖尾）；`WaitingTick` 延迟任务调度做多目标闪现处决；Mixin `SlashEffectRenderer` 改色 |
+| [PRS] 炼金重铸计划·七罪新约 | dinzeer/project-saligia-reborn | 43（6 SA、16 SE） | `BaseSaligiaSe` 基类 + 七罪主题 SE；`SaligiaSummonSwordEntity` |
+| [FRS] 同调造物·所罗门 | dinzeer/resonantis-shelomoh | 35（2 SA、8 SE、3 实体） | `BlackHoleEntity` / `BladeRiftEntity`；`JustHole` 用"Just 层数"堆栈管理决定招式分支 |
+| [SDER] 双刃重铸 | cloudyplayer/DoubleEdgedReforged | 27（11 Mixin） | 双刀/副手体系：`LayerMainBladeDualHardpointMixin`、`ItemSlashBladeMixin`、`PlayerAnimationOverriderMixin` 等 |
+| 山樱之刃 | dinzeer/slash-blade-resharped-yamazakura | 21（2 SA、1 Mixin） | Mixin `EntitySlashEffect.tick` 在刀光飞行路径上做 `clip` 检测地面并生成落地粒子 |
+| 御神狐之刃 / 刀绘卷 / 神鸟之刃 / 伪格雷普终境之刃 / 狐月刀改 / 炼狱真红 / 双刃等 | 见全量清单 | 7–23 | 以 SE/SA 数值与状态类为主，体量小、适合看注册骨架 |
+| 荧光惊异 / 一点也不极端的拓展 / 巴鲁蒙格 / CialloBlade | 同上 | 5–11 | 单点小功能（SE、Mixin `ItemSlashBlade`） |
+
+**Gitee 侧提炼出的新写法**：
+
+1. **SA 直接继承 `SlashArts` 并重写 `doArts(type, user)`**：在返回连招状态前做自己的扣费/额外生成/条件判断（`SchrodingerSlashArts` 自扣耀魂或耐久并循环生成剑雨；`ErosionDomainSA` 把连招状态构建方法 `createComboState()` 放进 SA 类本身，并生成自定义领域实体）。`ErosionDomainSA` 的注释还提到：领域唯一性用"玩家 persistentData 里存上一个领域 UUID"判断，而不是扫描附近实体。
+2. **`MagicCircleEntity`（抽象 `Projectile` 基类）**：`setXRot(90)` 平铺，`rotationAngle` 逐 tick 自增 + `getRenderRotation(partialTicks)` 最短路径插值，`doEffect()` 抽象方法交给子类，`LIFE_TIME` 走 `SynchedEntityData`，超时 `discard()`。做"贴地法阵"可以直接照这个结构。
+3. **纯 `Entity` 子类的领域实体**（`ErosionDomainEntity`）：`noPhysics = true`、`DURATION_TICKS = 600`、每 20 tick 扫 `AABB.inflate(RADIUS)` 做伤害；`RADIUS` 常量注释强调**伤害判定与渲染光圈必须共用同一个值**。
+4. **扩散环 AoE**（`AuraRingEntity`）：`MAX_SCALE / LIFE_TIME / DAMAGE / COLOR` 四个同步参数 + `damageDone` 一次性伤害，配客户端渲染器按 tick 放大。
+5. **延迟任务调度**（`WaitingTick.schedule(tick, runnable)`）：把"第 N tick 做什么"排进队列，`ThousandShadowKill` 用它做"对每个目标每 2 tick 闪现斩一次"的多目标处决，并用 `player.getCooldowns().addCooldown` 做物品冷却。
+6. **Mixin 改本体输入/渲染**：`SummonedSwordArts.onInputChange` 注入并 `ci.cancel()` 可整段替换召唤剑输入行为；`SlashEffectRenderer.render*` HEAD 注入 + `ci.cancel()` 可按刀/SE 切换整套斩击渲染器；`EntitySlashEffect.tick` HEAD 注入可加路径粒子。
+7. **`SeEX` 自定义 SE 基类**：把 `hasSpecialEffect(blade, id, experienceLevel)` 封装成静态方法，SE 类只写业务（`PathOfAbundance`：每 100 tick 给 8 格内玩家治疗+抗性，攻击 30% 概率清自身 debuff）。
+8. **实体附加能力同步包**（`SyncEntityStatusPacket`）：服务端改实体 capability → 发包 → 客户端 `Minecraft.getInstance().level.getEntity(id)` 上写回（1.21.1 可用 `AttachmentType` + `CustomPacketPayload` 替代）。
+
+### 9.2 GitHub 上第二轮挑读的附属
+
+| 附属 | 仓库 | 规模 | 特色写法 |
+|---|---|---|---|
+| [TTEB] The 28th Blade | mrqx0195/The-28th-blade | 198 Java（15 SA、25 SE、12 Mixin） | `@WrapMethod` 包住 `ComboState.tickAction` 统计每个刀的 SA 释放；`LivingDamageEvent.Pre` 里按 `getDirectEntity()` 类型做"斩击伤害"归因；自定义 `EntityThaumaturgeSpellJudgementCut extends EntityJudgementCut` |
+| [PL] 原初 Primeval | tianyi1234567/primeval | 116（30 SA、28 SE、24 实体） | `AreaAttackEnity extends BaseTickProjectile` 随时间扩大范围（`5.0 * tick/(tick+5)`），`List<UUID> isAttack` 记录已命中目标避免重复伤害 |
+| [SS] 布景之杖 scenery-blade | congyumeow/scenery-blade | 61（6 SA、5 实体） | **`SaChargeGate`：用 `PerformSlashArtEvent` 做 SA 充能门控**（未满时 `event.setComboState(幻影刃)` 并 actionbar 提示）；`ErosionDomainSA/Entity` 领域 |
+| 归途 Return Journey | FreeParting/SlashBlade-Return-Journey | 43（13 SA、5 实体） | 13 个 SA 类 + 各自实体（`FoxTailSwordEntity`、`GuituKonghaiSwordEntity` 等） |
+| 星源 Star-Source-Blade | WoZhiZhan/Star-Source-Blade | 48（12 SA、4 实体） | SA 子类重写 `doArts` 做概率/资源分支；`EntityTrackingStormSwords` 追踪剑雨 |
+| 纯银星 silverstar | YzchNothing/silverstar | 89（2 SA、10 实体、8 Mixin） | `MeteorTrail` 固定间距轨迹点列做帧率无关拖尾；8 个渲染 Mixin 改刀光/次元斩/幻影剑/锁定圈渲染 |
+| 无锋道 RoughBlade | catmoon233/RoughBlade | 45（15 Mixin） | **Mixin `ComboCommands.initDefaultStandByCommands` 往待机指令表注入新按键组合**（如 `L_DOWN + R_CLICK → 自定义状态`）；`DoSlashAttackMixin` 改斩击攻击 |
+| 拔刀生物 SlashBlade-Mobs | mrqx0195/SlashBlade-Mobs | 59（18 实体、4 Mixin） | 村民/僵尸/骷髅用拔刀剑：`VillagerSlashGoal extends SimpleSlashGoal`，按职业等级决定能否 RapidSlash/AirAttack/VoidSlash/JustSA |
+| True POWER | mrqx0195/true-power | 107（3 SA、30 Mixin） | 重写本体 `void_slash` 等状态（更高 priority 500 + `UserPoseOverrider.setRot` 逐 tick 姿态 + 配置化伤害） |
+| 百构流派 Blade-Tetra | Bluelgin/Blade-Tetra-Forged-Styles | 785（44 Mixin） | 大型"流派"框架，MixIn `ComboState`/`ItemSlashBlade`/输入等；量太大只看了结构 |
+| 致命拔刀计划 LSP | roylinglrl/LethalSteelProject | 21（3 SA、6 SE） | `BleedingCutting`：命中给目标挂"流血累积"capability（耀魂 > 2000 时层数更高）；`DualBladeMain/off` 双刀 SE |
+| 湮灭之刃 | Arcsea/AnnihilationBlade | 59（4 SA、9 Mixin） | Mixin `ServerLevel.addEntity` HEAD `cancellable` 拦截特定实体注册（配合强制移除实现"彻底抹除"） |
+| 其他 | SlashBladeTetra、布景之杖外的小仓库、Slash Illager、女仆原生的力量、超限、万物皆为刃 | 14–39 | 只看了结构：分别是匠魂联动、Illager 拔刀剑 AI、女仆拔刀剑、Mixin 集等 |
+
+**GitHub 侧提炼出的新写法**：
+
+1. **SA 子类化 + 资源分支**：`SchrodingerSlashArts extends SlashArts` 重写 `doArts`，按耀魂/耐久决定代价与剑雨数量——比在本体 `doChargeAction` 外再挂事件更直接。
+2. **`PerformSlashArtEvent` 门控**（`SaChargeGate`）：监听该事件，`event.getSlashArtsKey()` 只接管自己的 SA；未充能满且真正释放（`type` 为 Success/Jackpot/Super）时 `event.setComboState(SlashArtsRegistry.DRIVE_HORIZONTAL.doArts(type, user))` 替换成幻影刃并提示进度；`Fail` 不处理，避免"随手一点就提示"。
+3. **注入新的按键连段**：Mixin `ComboCommands.initDefaultStandByCommands` 的 HEAD，往 `DEFAULT_STANDBY` 这个 `Map<EnumSet<InputCommand>, ResourceLocation>` 里 `put` 新组合。
+4. **SA/伤害归因**：`@WrapMethod(method = "tickAction")` 包住 `ComboState.tickAction` 做"哪个刀放了哪个 SA"的统计；`LivingDamageEvent.Pre` 里 `source.getDirectEntity() instanceof EntitySlashEffect || EntityJudgementCut || EntityDrive` 且 shooter 是自己，才当作"斩击伤害"加伤。
+5. **自定义实体两条路线**：
+   - 继承本体实体做特化：`extends EntityJudgementCut` 并覆写 `getPotionEffects()` 返回空（去掉默认毒）；
+   - 继承 `Projectile` 从零写：`BaseTickProjectile` 子类 `AreaAttackEnity`，`getAttackRange()` 随 tick 增长（`5*tick/(tick+5)`），`List<UUID> isAttack` 去重。
+6. **拖尾渲染数据**：`MeteorTrail`（点列 + prev 插值 + 固定 spacing 回拉），轨迹长度只与飞行距离有关、与帧率无关。
+7. **实体注册拦截**：Mixin `ServerLevel.addEntity` HEAD + `CallbackInfoReturnable<Boolean>` `setReturnValue(false)`。
+8. **`UserPoseOverrider.setRot(entity, angle, true)`** 逐 tick 写姿态，可以在不改模型动画的情况下硬控持刀角度（True POWER 重写 `void_slash` 的做法）。
+9. **配置化数值**：`DaemonBladeConfig.CONFIG.shadowKillSearchRadius.get()` 这类 Forge 配置读取，方便服主调参。
+
+### 9.3 第二轮之后：还剩下什么
+
+- 已精读：13 个（第一轮 5 + 第二轮 8~10 个，见附录「已读」列）；看过结构：约 25 个；
+- 仍完全没看的开源：约 30 个，主要是工具/兼容/联动类（渲染修复、配方修复、JEI、Patchouli、拔刀皮肤、加速渲染兼容、拔刀剑 JS、超多附魔、视检、True POWER 优化、重铸2、炼金王国、尼格洛兹、SlashBladeAPI、最后战线附属包、红樱等），对"特效写法"参考价值低；
+- 若后续要继续挖，优先看：`Blade-Tetra-Forged-Styles`（785 Java 的流派框架）、`The-28th-blade` 的 `SlashArtCastTracker` 与 25 个 SE、`Srelic` 的 89 个 SE 分类、`yakumoblade` 的 49 个实体/渲染器。
+
+---
+
 ## 8. 全量清单（2026-12-18 全量扫描 mcmod 页面）
 
 页面「依赖拔刀剑：重锋的 Mod」实际列出 **105 个附属**，另有「联动的 Mod」7 个，共 112 条 class 链接。逐个抓取 105 个附属页面后的统计：
@@ -234,72 +304,75 @@ public static boolean isEffective(SpecialEffect se, int level) // requestLevel <
 
 | # | 附属 | 开源 | 仓库 | 许可证 | 已读 |
 |---|---|---|---|---|---|
+
+> 已读标记：`精读` = 第一轮精读；`看过结构` = 第一轮只看树；`精读(二轮)` / `看过结构(二轮)` = 第二轮（2026-12-18）补充。第二轮明细见第 9 节。
+
 | 1 | [AK] 炼金王国 (Alchemy Kingdom) | 是 | StarCarefree/Alchemy_Kingdom | NOASSERTION |  |
-| 2 | [ASB] 万物皆为刃 (Anything SlashBlade) | 是 | Arcomit/anythingslashblade | LGPL-2.1 |  |
-| 3 | [B.BRE] 神鸟之刃·棘羽毕方 (GodBirdReborn) | 是 | gitee:dinzeer/god-bird | - |  |
-| 4 | [BC] 混乱处刑 (Blade of Chaos) | 是 | gitee:dinzeer/the-blade-of-chaos49 | - |  |
-| 5 | [BTFS] 拔刀剑：百构流派 (Blade Tetra: Forged Styles) | 是 | Bluelgin/Blade-Tetra-Forged-Styles | MIT |  |
-| 6 | [CLB] 重锋:cia出如llo (CialloBlade) | 是 | gitee:dinzeer/ciallo-blade | - |  |
-| 7 | [FBER] 狐月刀改·重生 (FoxBladeExtraRe) | 是 | gitee:dinzeer/foxextra | - |  |
+| 2 | [ASB] 万物皆为刃 (Anything SlashBlade) | 是 | Arcomit/anythingslashblade | LGPL-2.1 | 看过结构(二轮) |
+| 3 | [B.BRE] 神鸟之刃·棘羽毕方 (GodBirdReborn) | 是 | gitee:dinzeer/god-bird | - | 看过结构(二轮) |
+| 4 | [BC] 混乱处刑 (Blade of Chaos) | 是 | gitee:dinzeer/the-blade-of-chaos49 | - | 精读(二轮) |
+| 5 | [BTFS] 拔刀剑：百构流派 (Blade Tetra: Forged Styles) | 是 | Bluelgin/Blade-Tetra-Forged-Styles | MIT | 看过结构(二轮) |
+| 6 | [CLB] 重锋:cia出如llo (CialloBlade) | 是 | gitee:dinzeer/ciallo-blade | - | 看过结构(二轮) |
+| 7 | [FBER] 狐月刀改·重生 (FoxBladeExtraRe) | 是 | gitee:dinzeer/foxextra | - | 看过结构(二轮) |
 | 8 | [FBS] 拔刀剑：终焉藏剑阁 (SlashBlade: Finale Blade Sanctum) | 是 | RLlufee/AnnihilationBladeEX | GPL-3.0 | 精读 |
 | 9 | [FD] 幻想塑愿 (Fantasy Desire) | 是 | FD-FantasyDesire/FantasyDesire_1.20.1 | NOASSERTION | 看过结构 |
-| 10 | [FRS] 同调造物·所罗门 (Fabrica Resonantis: Shelomoh) | 是 | gitee:dinzeer/resonantis-shelomoh | - |  |
-| 11 | [GUITU] 拔刀剑：归途 (SlashBlade: Return Journey) | 是 | FreeParting/SlashBlade-Return-Journey | GPL-3.0 |  |
+| 10 | [FRS] 同调造物·所罗门 (Fabrica Resonantis: Shelomoh) | 是 | gitee:dinzeer/resonantis-shelomoh | - | 精读(二轮) |
+| 11 | [GUITU] 拔刀剑：归途 (SlashBlade: Return Journey) | 是 | FreeParting/SlashBlade-Return-Journey | GPL-3.0 | 看过结构(二轮) |
 | 12 | [HBU] 心之所向非官方版 (HeartBladeUnOffical) | 是 | gitee:dinzeer/HeartBladeUnoffical | - | 看过结构 |
-| 13 | [LSP] 致命拔刀计划 (Lethal Steel Project) | 是 | roylinglrl/LethalSteelProject | NOASSERTION |  |
+| 13 | [LSP] 致命拔刀计划 (Lethal Steel Project) | 是 | roylinglrl/LethalSteelProject | NOASSERTION | 精读(二轮) |
 | 14 | [MSB] 拔刀剑：丛雨丸 (Slashblade Murasame) | 是 | seliaYYDS/Slashblade-Murasame | MIT | 精读 |
 | 15 | [MSBEEE] 超多附魔增效 (More SlashBlade Ex Enchantment Effects) | 是 | mrqx0195/MoreSlashBladeEnchantmentEffect | MIT |  |
-| 16 | [PE] 伪格雷普终境之刃·终境破晓 (Pseudo-Edge: Dawnbreaker) | 是 | gitee:dinzeer/pseudoedge_break_dawn | - |  |
-| 17 | [PL] 原初 (Primeval) | 是 | tianyi1234567/primeval | NOASSERTION |  |
+| 16 | [PE] 伪格雷普终境之刃·终境破晓 (Pseudo-Edge: Dawnbreaker) | 是 | gitee:dinzeer/pseudoedge_break_dawn | - | 看过结构(二轮) |
+| 17 | [PL] 原初 (Primeval) | 是 | tianyi1234567/primeval | NOASSERTION | 精读(二轮) |
 | 18 | [PN] 尼格洛兹·旧日重铸/尼格洛兹·万神重归 (Prinegorerouse) | 是 | xianyuwee/NegoreRouse-1.20.1 | NOASSERTION |  |
-| 19 | [PRS] 炼金重铸计划·七罪新约 (Project Saligia Reborn) | 是 | gitee:dinzeer/project-saligia-reborn | - |  |
-| 20 | [RB] 无锋道 (Rough Blade) | 是 | catmoon233/RoughBlade | - |  |
+| 19 | [PRS] 炼金重铸计划·七罪新约 (Project Saligia Reborn) | 是 | gitee:dinzeer/project-saligia-reborn | - | 看过结构(二轮) |
+| 20 | [RB] 无锋道 (Rough Blade) | 是 | catmoon233/RoughBlade | - | 精读(二轮) |
 | 21 | [SBI] 拔刀剑：视检 (SlashBlade Inspect) | 是 | Moflop/SlashBladeInspect | MIT |  |
 | 22 | [SBJS] 拔刀剑 JS (SlashBlade JS) | 是 | mrqx0195/slashblade-js | MIT |  |
 | 23 | [SBLC] SEAC拔刀剑附属 旧梦重铸 (Slashblade Legacy Compat / SlashBlade Reborn) | 是 | rianfalltwilight-lab/seac-slashblade-old-dream-reforged | NOASSERTION | 看过结构 |
 | 24 | [SBS] 拔刀皮肤 (SlashBlade Skin) | 是 | mrqx0195/slashblade-skin | MIT |  |
-| 25 | [SBT] SlashBladeTetra | 是 | yiran1457/SlashBladeTetra | NOASSERTION |  |
-| 26 | [SBUUE] 拔刀剑重锋—一点也不极端的拓展 (SlashBladeUnUnExtremeAddon) | 是 | gitee:dinzeer/slash-blade-un-un-extreme-addon | - |  |
-| 27 | [SD] 繁星枯朽 (Stellar Decay) | 是 | gitee:dinzeer/StellerDancy | - |  |
-| 28 | [SDER] 拔刀剑：双刃重铸 (SlashBlade: Double Edged Reforged) | 是 | gitee:cloudyplayer/DoubleEdgedReforged | - |  |
+| 25 | [SBT] SlashBladeTetra | 是 | yiran1457/SlashBladeTetra | NOASSERTION | 看过结构(二轮) |
+| 26 | [SBUUE] 拔刀剑重锋—一点也不极端的拓展 (SlashBladeUnUnExtremeAddon) | 是 | gitee:dinzeer/slash-blade-un-un-extreme-addon | - | 看过结构(二轮) |
+| 27 | [SD] 繁星枯朽 (Stellar Decay) | 是 | gitee:dinzeer/StellerDancy | - | 精读(二轮) |
+| 28 | [SDER] 拔刀剑：双刃重铸 (SlashBlade: Double Edged Reforged) | 是 | gitee:cloudyplayer/DoubleEdgedReforged | - | 看过结构(二轮) |
 | 29 | [SJAP] 拔刀剑日系附属包 (SlashBlade Japanese Addon Pack) | 是 | 0999312/SlashBlade-Japanese-Addon-Pack-Reshaped | MIT | 看过结构 |
 | 30 | [SJAPA] 拔刀剑·日系附属·扩展包 (SJAPA·The SlashBlade EXtra) | 是 | gitee:dinzeer/sjap-adder | - | 看过结构 |
-| 31 | [SM] 拔刀生物 (SlashBlade Mobs) | 是 | mrqx0195/SlashBlade-Mobs | MIT |  |
-| 32 | [SR] 游戏扩增·异界之刃 (SlashBladeGameRelic) | 是 | gitee:dinzeer/Srelic | - |  |
+| 31 | [SM] 拔刀生物 (SlashBlade Mobs) | 是 | mrqx0195/SlashBlade-Mobs | MIT | 精读(二轮) |
+| 32 | [SR] 游戏扩增·异界之刃 (SlashBladeGameRelic) | 是 | gitee:dinzeer/Srelic | - | 精读(二轮) |
 | 33 | [SREF] 拔刀剑：合成表错乱修复补丁 (SlashBlade Resharped Recipe Fix) | 是 | RLlufee/slashblade_resharped_Recipe_fix | MIT |  |
 | 34 | [SRRP] 拔刀剑：重锋 渲染修复补丁 (SlashBlade Resharped RenderFix Patch) | 是 | HappyRespawnanchor/Resharped-RenderFix-Patch | MIT-0 |  |
-| 35 | [SS] 拔刀剑：布景之杖 (Slashblade: Scenery Staff) | 是 | congyumeow/scenery-blade | MIT |  |
+| 35 | [SS] 拔刀剑：布景之杖 (Slashblade: Scenery Staff) | 是 | congyumeow/scenery-blade | MIT | 精读(二轮) |
 | 36 | [STA] 拔刀剑：连携攻击 (SlashBlade Twin Attack) | 是 | Tonywww2/SlashBlade-TwinAttack | NOASSERTION |  |
 | 37 | [SUA] 拔刀剑实用扩展 (Slashbalde Useful Addon) | 是 | gitee:dinzeer/slashbalde_useful_addon | - | 看过结构 |
-| 38 | [TCPL] 拔刀剑：最后战线附属包 (SlashBlade: The End Battle Line Addon) | 是 | EverlaPrismerAya/TEBLSlashBlades | MIT |  |
+| 38 | [TCPL] 拔刀剑：最后战线附属包 (SlashBlade: The End Battle Line Addon) | 是 | EverlaPrismerAya/TEBLSlashBlades | MIT | 看过结构(二轮) |
 | 39 | [TLS] 最后的太刀匠人 (The Last Smith) | 是 | 0999312/The-Last-Smith | MIT | 看过结构 |
-| 40 | [TTEB] The 28th Blade | 是 | mrqx0195/The-28th-blade | MIT |  |
+| 40 | [TTEB] The 28th Blade | 是 | mrqx0195/The-28th-blade | MIT | 精读(二轮) |
 | 41 | [UBD] 骐骥刀剑风云 (Blades Derby) | 是 | 0999312/Blades-Derby | MIT |  |
-| 42 | [YA] 幻想之刃 (yakumoblade) | 是 | gitee:yakumov/slashblade-yakumoblade | - |  |
-| 43 | Slash Illager | 是 | baguchan/SlashIllager | MIT |  |
+| 42 | [YA] 幻想之刃 (yakumoblade) | 是 | gitee:yakumov/slashblade-yakumoblade | - | 精读(二轮) |
+| 43 | Slash Illager | 是 | baguchan/SlashIllager | MIT | 看过结构(二轮) |
 | 44 | SlashBlade Patchouli | 是 | mrqx0195/Slashblade-Patchouli | MIT |  |
 | 45 | SlashBladeAPI | 是 | WoZhiZhan/SlashBladeAPI | Apache-2.0 |  |
 | 46 | SlashExpansion | 是 | lisheng233/SlashExpansion | GPL-3.0 | 精读 |
 | 47 | True POWER: Optimization | 是 | mrqx0195/true_power_optimization | MIT |  |
-| 48 | 刀绘卷 (SlashBlade: Egotachi) | 是 | gitee:dinzeer/slash-blade-egotachi | - |  |
+| 48 | 刀绘卷 (SlashBlade: Egotachi) | 是 | gitee:dinzeer/slash-blade-egotachi | - | 看过结构(二轮) |
 | 49 | 墨染琴弦的拔刀剑核心 (mrqx's Slashblade Core) | 是 | mrqx0195/mrqx-s-Slashblade-Core | MIT | 精读 |
-| 50 | 巴鲁蒙格重生 (BalmungReborn) | 是 | gitee:dinzeer/balmung | - |  |
-| 51 | 御神狐之刃 (The God Fox Reborn) | 是 | gitee:dinzeer/godfox | - |  |
-| 52 | 拔刀剑重锋 · 山樱之刃 (SlashBlade Resharped: Yamazakura) | 是 | gitee:dinzeer/slash-blade-resharped-yamazakura | - |  |
+| 50 | 巴鲁蒙格重生 (BalmungReborn) | 是 | gitee:dinzeer/balmung | - | 看过结构(二轮) |
+| 51 | 御神狐之刃 (The God Fox Reborn) | 是 | gitee:dinzeer/godfox | - | 看过结构(二轮) |
+| 52 | 拔刀剑重锋 · 山樱之刃 (SlashBlade Resharped: Yamazakura) | 是 | gitee:dinzeer/slash-blade-resharped-yamazakura | - | 精读(二轮) |
 | 53 | 拔刀剑：加速渲染兼容 (SlashBlade: AcceleratedRendering) | 是 | Arcomit/AcceleratedBlade | LGPL-2.1 |  |
 | 54 | 斩无不断2 (Ka Blades 2) | 是 | WJXhhh/KaBlade | MPL-2.0 | 看过结构 |
-| 55 | 星源拔刀剑 (Star Source Blade) | 是 | WoZhiZhan/Star-Source-Blade | - |  |
+| 55 | 星源拔刀剑 (Star Source Blade) | 是 | WoZhiZhan/Star-Source-Blade | - | 精读(二轮) |
 | 56 | 更容易的耀魂碎片获取 (easier proud soul acquisition) | 是 | Arcsea/Easier-Proud-Soul-acquisition | NOASSERTION |  |
-| 57 | 湮灭之刃 (AnnihilationBlade) | 是 | Arcsea/AnnihilationBlade | NOASSERTION |  |
-| 58 | 炼狱真红之刃 (SlashBlade: Shinku And Blood Katana) | 是 | gitee:dinzeer/shinku-and-blood-katana | - |  |
-| 59 | 真正的力量 (True POWER) | 是 | mrqx0195/true-power | MIT |  |
-| 60 | 红樱 (redtassel) | 是 | ultraALPHAultra/ALPHA | GPL-3.0 |  |
-| 61 | 纯银星 (SilverStar) | 是 | YzchNothing/silverstar | NOASSERTION |  |
-| 62 | 荧光惊异 (SlashBlade:AmazingShining) | 是 | gitee:dinzeer/SlashBladeAmazingShine | - |  |
-| 63 | 超限 (Surpass) | 是 | Arcomit/surpass | GPL-3.0 |  |
-| 64 | 车万女仆：原生的力量 (TLM: Native POWER) | 是 | astro-jingtao/native-power-of-maid | GPL-3.0 |  |
+| 57 | 湮灭之刃 (AnnihilationBlade) | 是 | Arcsea/AnnihilationBlade | NOASSERTION | 精读(二轮) |
+| 58 | 炼狱真红之刃 (SlashBlade: Shinku And Blood Katana) | 是 | gitee:dinzeer/shinku-and-blood-katana | - | 看过结构(二轮) |
+| 59 | 真正的力量 (True POWER) | 是 | mrqx0195/true-power | MIT | 精读(二轮) |
+| 60 | 红樱 (redtassel) | 是 | ultraALPHAultra/ALPHA | GPL-3.0 | 看过结构(二轮) |
+| 61 | 纯银星 (SilverStar) | 是 | YzchNothing/silverstar | NOASSERTION | 精读(二轮) |
+| 62 | 荧光惊异 (SlashBlade:AmazingShining) | 是 | gitee:dinzeer/SlashBladeAmazingShine | - | 看过结构(二轮) |
+| 63 | 超限 (Surpass) | 是 | Arcomit/surpass | GPL-3.0 | 看过结构(二轮) |
+| 64 | 车万女仆：原生的力量 (TLM: Native POWER) | 是 | astro-jingtao/native-power-of-maid | GPL-3.0 | 看过结构(二轮) |
 | 65 | 车万女仆：真正的力量 (TLM: True POWER) | 是 | mrqx0195/true-power-of-maid | MIT |  |
-| 66 | 近距长兵·重解 (SlashBlade: ColseWeaponInSystem) | 是 | gitee:dinzeer/slash-blade-colse-weapon-in-system | - |  |
+| 66 | 近距长兵·重解 (SlashBlade: ColseWeaponInSystem) | 是 | gitee:dinzeer/slash-blade-colse-weapon-in-system | - | 看过结构(二轮) |
 | 67 | 重铸2 (Recasting 2) | 是 | this-til/recasting2 | NOASSERTION |  |
 | 68 | 重锋：施魔更哥 (SlashBlade Resharped: I need more Enchantment!!!) | 是 | mrqx0195/SlashBlade-Resharped-I-need-more-enchantment | GPL-3.0 | 看过结构 |
 | 69 | 雫拔刀剑 (ShizukuBlade) | 是 | BBuWan22/Shizuku-Blade | LGPL-3.0 | 精读 |
